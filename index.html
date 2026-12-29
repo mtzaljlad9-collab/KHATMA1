@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ختمتي</title>
+<meta name="claude:search" content="ختمتي: تطبيق لتنظيم ختمة القرآن مرة أو مرتين في الشهر. يقسم الورد اليومي على الصلوات الخمس بأرقام الصفحات، وتعلّم على ما قرأته لتتابع تقدمك.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&display=swap">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1f2a24;--mute:#6b746e;--acc:#17694b;--soft:#e3efe8;--line:#e2ddd0}
+:root[data-night]{--bg:#111714;--card:#1a231e;--ink:#eaf0ec;--mute:#96a39b;--acc:#4cbd8e;--soft:#20332a;--line:#2b3731;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;padding:16px}
+main{max-width:460px;margin:auto}
+h1{margin:0 0 12px;color:var(--acc);text-align:center}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row>*{flex:1}
+[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.p{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:right;margin-bottom:8px;padding:14px}
+.p small{display:block;color:var(--mute)}
+.p.done{background:var(--soft);border-color:var(--acc)}
+.mute{color:var(--mute);font-size:14px;text-align:center}
+html,body{overflow-x:hidden}
+.row>*{min-width:0}input[type=file]{width:100%;overflow:hidden}
+.item{display:flex;gap:8px;margin-bottom:8px}.item .p{flex:1;margin:0}
+#reader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:8px;gap:8px}
+#reader[hidden]{display:none}
+#view{flex:1;overflow:auto}
+#view{min-height:0}#view img{width:100%;height:100%;object-fit:contain;display:block}
+#reader .row{margin:0}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23b08d3c' stroke-opacity='.22'%3E%3Cpath d='M20 20h24v24H20zM32 15l17 17-17 17-17-17zM0 32h15M49 32h15M32 0v15M32 49v15'/%3E%3C/svg%3E")}
+header{background:linear-gradient(160deg,#17694b,#0d4330);color:#fbf3dc;border:2px solid #c9a24a;outline:1px solid #c9a24a;outline-offset:4px;border-radius:120px 120px 16px 16px;text-align:center;padding:22px 12px 14px;margin:6px 4px 18px}
+header h1{margin:0;color:#f3d98b;font:700 40px/1.4 "Aref Ruqaa",serif}
+header p{margin:0;font:20px/1.8 "Amiri",serif}
+header svg{display:block;margin:0 auto 4px}
+.p{border-color:#c9a24a88;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px #c9a24a55}
+.p.done{box-shadow:inset 0 0 0 3px var(--soft),inset 0 0 0 4px #c9a24a}
+main .mute,#total{background:var(--bg);border-radius:8px}
+[data-night] canvas,[data-night] #view img{filter:invert(.9) hue-rotate(180deg)}
+#dua{background:var(--card);border:2px solid #c9a24a;border-radius:16px;padding:14px;margin-bottom:12px;text-align:center;font:19px/2.1 "Amiri",serif}
+#dua[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#f3d98b" stroke-width="1.5" aria-hidden="true"><path d="M10 10h24v24H10zM22 5l17 17-17 17L5 22z"/><circle cx="22" cy="22" r="7"/></svg>
+<h1>ختمتي</h1>
+<p>﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</p>
+<p style="font-size:16px;color:#f3d98b">برواية قالون عن نافع</p>
+</header>
+<div class="row"><button id="night"></button></div>
+<div id="dua" hidden>
+<strong>أتممت الختمة، تقبل الله منك</strong>
+<p>اللهم اجعل القرآن العظيم ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا، وذهاب همومنا.</p>
+<p>اللهم اغفر للمرحوم محمد الشاملي وارحمه، وعافه واعف عنه، وأكرم نزله، ووسع مدخله، واغسله بالماء والثلج والبرد، ونقه من الخطايا كما ينقى الثوب الأبيض من الدنس.</p>
+<p>اللهم اجعل ثواب هذه التلاوة نورًا له في قبره. آمين.</p>
+</div>
+<div class="row"><button data-t="1">ختمة في الشهر</button><button data-t="2">ختمتين في الشهر</button></div>
+<div id="total" class="mute"></div>
+<progress id="bar" max="150" value="0" aria-label="التقدم"></progress>
+<div class="row"><button id="prev">السابق</button><strong id="day" style="text-align:center"></strong><button id="next">التالي</button></div>
+<div id="list"></div>
+<p id="msg" class="mute" aria-live="polite"></p>
+<div class="row"><button id="share">📤 شارك التطبيق</button><button id="home" aria-expanded="false">📱 أضفه للشاشة الرئيسية</button></div>
+<p id="smsg" class="mute" aria-live="polite"></p>
+<div id="how" class="mute" hidden>
+<p><strong>آيفون (Safari):</strong> اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
+<p><strong>أندرويد (Chrome):</strong> اضغط النقاط الثلاث ⋮، ثم «إضافة إلى الشاشة الرئيسية».</p>
+</div>
+<div class="row"><button id="reset">بداية ختمة جديدة</button></div>
+<p class="mute">تقدمك محفوظ في هذا الجهاز فقط.</p>
+<p style="text-align:center;border-top:1px solid var(--line);padding-top:12px;color:var(--acc)"><strong>صدقة على روح المرحوم محمد الشاملي</strong><br>رحمه الله وغفر له وجعل القرآن نورًا له</p>
+</main>
+<div id="reader" hidden>
+<div class="row"><button id="close">رجوع</button><strong id="pn" style="text-align:center"></strong></div>
+<div class="row"><button id="night2">🌙 / ☀️</button></div>
+<div id="view"><img id="img" alt=""></div>
+<div class="row"><button id="pp">الصفحة السابقة</button><button id="np">الصفحة التالية</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), names=['الفجر','الظهر','العصر','المغرب','العشاء'];
+let s={t:1,pages:604,done:{1:[],2:[]}}, day=0, armed=false;
+try{s={...s,...JSON.parse(localStorage.getItem('khatma'))}}catch(e){}
+const save=()=>{try{localStorage.setItem('khatma',JSON.stringify(s))}catch(e){}};
+const firstOpen=()=>{for(let i=0;i<150;i++)if(!s.done[s.t].includes(i))return Math.floor(i/5);return 29};
+// عدّل هذين الرقمين حسب مجلد الصور
+const PAGES=559;   // عدد صفحات المصحف
+const FIRST=1;     // رقم الصورة التي فيها الفاتحة
+s.pages=PAGES;
+let q=[], at=0, slot=0;
+function pagesOf(i){
+  const total=s.pages*s.t, a=Math.floor(i*total/150), b=Math.floor((i+1)*total/150);
+  return Array.from({length:b-a},(_,k)=>(a+k)%s.pages+1);
+}
+function show(){
+  $('pn').textContent=`صفحة ${q[at]} (${at+1} من ${q.length})`;
+  $('pp').disabled=!at;
+  $('np').textContent=at===q.length-1?'أتممت الورد ✓':'الصفحة التالية';
+  const name='mad/'+String(q[at]+FIRST-1).padStart(3,'0'), m=$('img');
+  m.onerror=()=>{m.onerror=()=>{$('pn').textContent='تعذر تحميل الصفحة'};m.src=name+'.JPG'};
+  m.alt=`صفحة ${q[at]}`;m.src=name+'.jpg';$('view').scrollTop=0;
+}
+function read(i){
+  slot=i;q=pagesOf(i);at=0;$('reader').hidden=false;document.querySelector('main').hidden=true;scrollTo(0,0);show();
+}
+$('close').onclick=()=>{$('reader').hidden=true;document.querySelector('main').hidden=false;draw()};
+$('pp').onclick=()=>{if(at){at--;show()}};
+$('np').onclick=()=>{
+  if(at<q.length-1){at++;show();return}
+  if(!s.done[s.t].includes(slot))s.done[s.t].push(slot);
+  save();$('close').onclick();
+};
+function range(i){
+  const total=s.pages*s.t, a=Math.floor(i*total/150), b=Math.floor((i+1)*total/150);
+  const x=a%s.pages+1, y=(b-1)%s.pages+1;
+  const txt=x===y?`صفحة ${x}`:x<y?`من صفحة ${x} إلى ${y}`:`من ${x} إلى ${s.pages}، ثم من 1 إلى ${y}`;
+  return `${txt} (${b-a} صفحات)`;
+}
+const dark=()=>s.night??matchMedia('(prefers-color-scheme: dark)').matches;
+function theme(){
+  document.documentElement.toggleAttribute('data-night',dark());
+  $('night').textContent=dark()?'☀️ الوضع النهاري':'🌙 الوضع الليلي';
+}
+function draw(){
+  $('dua').hidden=s.done[s.t].length!==150;
+  const d=s.done[s.t];
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===s.t));
+  $('bar').value=d.length;
+  $('total').textContent=`أنجزت ${Math.round(d.length/1.5)}٪`;
+  $('day').textContent=`اليوم ${day+1} من 30`;
+  $('list').replaceChildren(...names.map((n,k)=>{
+    const i=day*5+k, ok=d.includes(i), b=document.createElement('button');
+    b.className='p'+(ok?' done':''); b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label',`${n}، ${range(i)}، ${ok?'تمت':'لم تتم'}`);
+    b.innerHTML=`<span><strong>بعد ${n}</strong><small>${range(i)}</small></span><span>${ok?'✓ تم':'○'}</span>`;
+    b.onclick=()=>{ok?d.splice(d.indexOf(i),1):d.push(i);save();draw()};
+    const w=document.createElement('div'), r=document.createElement('button');
+    w.className='item';r.textContent='اقرأ';r.onclick=()=>read(i);w.append(b,r);
+    return w;
+  }));
+  $('msg').textContent=names.every((_,k)=>d.includes(day*5+k))?'أكملت ورد هذا اليوم، بارك الله فيك.':'';
+}
+$('night').onclick=()=>{s.night=!dark();save();theme()};
+theme();
+$('home').onclick=()=>{$('how').hidden=!$('how').hidden;$('home').setAttribute('aria-expanded',!$('how').hidden)};
+$('share').onclick=async()=>{
+  const url=location.href.split('#')[0];
+  try{if(navigator.share){await navigator.share({title:'ختمتي',text:'ختمة قرآن صدقة على روح المرحوم محمد الشاملي',url});return}}
+  catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);$('smsg').textContent='تم نسخ الرابط.'}
+  catch(e){$('smsg').textContent='انسخ الرابط من أعلى المتصفح.'}
+};
+$('night2').onclick=$('night').onclick;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{s.t=+b.dataset.t;day=firstOpen();save();draw()});
+$('prev').onclick=()=>{day=Math.max(0,day-1);draw()};
+$('next').onclick=()=>{day=Math.min(29,day+1);draw()};
+$('reset').onclick=()=>{
+  if(!armed){armed=true;$('reset').textContent='اضغط مرة ثانية لمسح التقدم';return}
+  armed=false;$('reset').textContent='بداية ختمة جديدة';s.done[s.t]=[];day=0;save();draw();
+};
+day=firstOpen();draw();
+</script>
+</body>
+</html>
